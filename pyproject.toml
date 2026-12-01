@@ -1,0 +1,62 @@
+[project]
+name = "report-service"
+version = "0.1.0"
+description = "Servicio de reportes: report-api, report-worker y report-cron comparten código e imagen"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165",
+    "uvicorn>=0.54",
+    "sqlalchemy>=2.1",
+    "psycopg[binary]>=3.3",
+    "alembic>=1.20",
+    "structlog>=26.1",
+    "prometheus-client>=0.26",
+    "pika>=1.5",
+    "httpx>=0.28",
+    "opentelemetry-sdk>=1.45",
+    "opentelemetry-exporter-otlp-proto-http>=1.45",
+    "opentelemetry-instrumentation-fastapi>=0.66b0",
+    "opentelemetry-instrumentation-httpx>=0.66b0",
+]
+
+[project.scripts]
+report-api = "report_service.api:main"
+report-worker = "report_service.worker:main"
+report-cron = "report_service.cron:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "ruff>=0.17",
+    "pact-python>=4.2",
+    "pyyaml>=6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    # SQLite (solo en tests) guarda Numeric como float; en PostgreSQL es exacto
+    'ignore:Dialect sqlite.pysqlite does .not. support Decimal',
+]
+
+[tool.coverage.run]
+source = ["report_service"]
+
+[tool.coverage.report]
+show_missing = true

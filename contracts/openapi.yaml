@@ -1,0 +1,101 @@
+openapi: 3.0.3
+info:
+  title: report-api
+  description: Reportes de órdenes (consolidado diario y resumen general).
+  version: 0.1.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /api/reports/daily:
+    get:
+      operationId: getDailyReport
+      summary: Reporte consolidado de un día
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: Día del reporte (YYYY-MM-DD).
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Reporte del día.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyReport"
+        "404":
+          description: Todavía no hay reporte para ese día.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Fecha ausente o con formato inválido.
+  /api/reports/summary:
+    get:
+      operationId: getSummary
+      summary: Resumen general de las órdenes recibidas por eventos
+      responses:
+        "200":
+          description: Totales y top 5 de productos por unidades.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+components:
+  schemas:
+    DailyReport:
+      type: object
+      required: [date, orders, units, revenue, updatedAt]
+      properties:
+        date:
+          type: string
+          format: date
+        orders:
+          type: integer
+        units:
+          type: integer
+        revenue:
+          type: number
+        updatedAt:
+          type: string
+          format: date-time
+    Summary:
+      type: object
+      required: [orders, units, revenue, reportedDays, lastReportDate, topProducts]
+      properties:
+        orders:
+          type: integer
+        units:
+          type: integer
+        revenue:
+          type: number
+        reportedDays:
+          type: integer
+          description: Días con reporte diario consolidado.
+        lastReportDate:
+          type: string
+          format: date
+          nullable: true
+        topProducts:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopProduct"
+    TopProduct:
+      type: object
+      required: [productId, productName, units]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        units:
+          type: integer
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string

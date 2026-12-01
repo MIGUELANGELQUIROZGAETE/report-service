@@ -1,0 +1,33 @@
+apiVersion: lab/v1
+kind: System
+metadata:
+  name: report-service
+  owner: team-reports
+  description: Reportes de órdenes (API, worker de eventos y job diario)
+spec:
+  lifecycle: healthy
+  # Los tres componentes salen de la misma imagen (Dockerfile en la raíz); el comando es el name.
+  components:
+    - name: report-api
+      type: python-api
+      path: .
+      port: 8000
+      database: true
+      provides: [report-api]
+      consumes: [catalog-api]
+      schedule: null
+    - name: report-worker
+      type: python-worker
+      path: .
+      port: 8000
+      database: true
+      consumes: [catalog-api]
+      subscribes: [order.created]
+      schedule: null
+    - name: report-cron
+      type: python-cron
+      path: .
+      port: null            # job de una ejecución: no levanta servidor HTTP
+      database: true
+      consumes: [order-api]
+      schedule: "0 2 * * *"
